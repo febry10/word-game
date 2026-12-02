@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Market — a word-trading game</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🪙</text></svg>">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="topbar">
+    <div class="brand">🪙 LETTER MARKET <span>— Pasar Kata</span></div>
+    <div class="top-stats">
+      <span id="day-label" class="pill">DAY 1 / 10</span>
+      <span id="coins-label" class="pill gold">0 🪙</span>
+      <span id="best-label" class="pill">Best: —</span>
+    </div>
+  </header>
+
+  <!-- ============ START / HOW TO PLAY ============ -->
+  <section id="screen-start" class="screen">
+    <div class="start-hero">
+      <h1>🪙 LETTER MARKET</h1>
+      <p class="tagline">You are a word trader. Buy low, spell high — sell words before the market moves.</p>
+      <div class="demo-rack" aria-hidden="true">
+        <div class="tile demo"><b>M</b><span>6 🪙</span></div>
+        <div class="tile demo"><b>A</b><span>2 🪙</span></div>
+        <div class="tile demo"><b>R</b><span>3 🪙</span></div>
+        <div class="tile demo"><b>K</b><span>9 🪙</span></div>
+        <div class="tile demo"><b>E</b><span>1 🪙</span></div>
+        <div class="tile demo"><b>T</b><span>2 🪙</span></div>
+        <div class="tile demo"><b>S</b><span>3 🪙</span></div>
+      </div>
+      <p class="demo-caption">MARKET = 6+2+3+9+1+2 = 23 coins × length bonus 2 = <b>46 coins!</b></p>
+    </div>
+
+    <div class="rules">
+      <div class="rule-card">
+        <h2>1 · SPELL A WORD</h2>
+        <p>Click letters on your rack of 7, or type on your keyboard. Words must be real English, 3–7 letters.</p>
+      </div>
+      <div class="rule-card">
+        <h2>2 · SELL IT</h2>
+        <p>Press <b>Enter</b> or SELL. A word is worth its letters' live prices × a length bonus — longer words pay far more.</p>
+      </div>
+      <div class="rule-card">
+        <h2>3 · THE MARKET MOVES</h2>
+        <p>Every sale pushes the sold letters' prices <b>UP</b> and cools the rest <b>DOWN</b>. Sell rare letters while they are dear!</p>
+      </div>
+      <div class="rule-card">
+        <h2>4 · RIDE THE EVENT</h2>
+        <p>Each day brings a market event — Vowel Boom, Consonant Crash, Long Word Rush, Rare Rally or Frenzy. Time your big words for it.</p>
+      </div>
+    </div>
+
+    <div class="controls-line">
+      <span><b>Click / type</b> letters</span>
+      <span><b>Enter</b> sell word</span>
+      <span><b>Backspace</b> undo letter</span>
+      <span><b>Shuffle</b> 1× per day</span>
+      <span><b>10 days</b> = one game</span>
+    </div>
+
+    <button id="start-btn" class="big-btn" type="button">▶ OPEN YOUR STALL — START TRADING</button>
+    <p id="start-best" class="start-best"></p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen" hidden>
+    <div id="event-banner" class="event-banner"></div>
+
+    <div class="play-grid">
+      <div class="play-left">
+        <div class="panel">
+          <div class="panel-title">YOUR RACK — click a letter or type it</div>
+          <div id="rack" class="rack"></div>
+          <div id="rack-hint" class="rack-hint"></div>
+        </div>
+
+        <div class="panel word-panel">
+          <div class="panel-title">YOUR WORD</div>
+          <div id="word-tray" class="word-tray">— pick letters from your rack —</div>
+          <div id="word-value" class="word-value">No word yet</div>
+        </div>
+
+        <div id="feedback" class="feedback info">Welcome to the market, trader.</div>
+
+        <div class="btn-row">
+          <button id="sell-btn" class="btn sell" type="button">💰 SELL WORD (Enter)</button>
+          <button id="clear-btn" class="btn" type="button">✕ Clear</button>
+          <button id="shuffle-btn" class="btn" type="button">🔀 Shuffle (1 left)</button>
+          <button id="next-day-btn" class="btn next" type="button">➜ Next Day</button>
+          <button id="howto-btn" class="btn ghost" type="button">? How to Play</button>
+        </div>
+      </div>
+
+      <div class="play-right">
+        <div class="panel">
+          <div class="panel-title">📈 LIVE MARKET — every letter's price today</div>
+          <div id="ticker" class="ticker"></div>
+          <p class="ticker-note">▲ sold letters rise · ▼ unsold letters cool — after every sale.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-title">🧾 SALES LEDGER</div>
+          <ul id="sales-log" class="sales"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ END ============ -->
+  <section id="screen-end" class="screen" hidden>
+    <div class="end-hero">
+      <h1>🏁 MARKET CLOSED</h1>
+      <p class="tagline">Ten days of trading are done. Here is your fortune.</p>
+      <div class="final-profit-row">
+        <div class="final-block">
+          <div class="final-label">TOTAL PROFIT</div>
+          <div id="final-profit" class="final-profit">0 🪙</div>
+        </div>
+        <div class="final-block">
+          <div class="final-label">YOUR GRADE</div>
+          <div id="final-grade" class="final-grade">—</div>
+          <div id="final-grade-blurb" class="final-blurb"></div>
+        </div>
+      </div>
+      <div class="final-stats">
+        <span>Best word: <b id="final-best-word">—</b></span>
+        <span>Words sold: <b id="final-words">0</b></span>
+        <span id="final-days">10 days</span>
+        <span id="final-best-profit"></span>
+      </div>
+      <div class="panel end-panel">
+        <div class="panel-title">🏆 BEST SALES</div>
+        <ul id="final-sales" class="sales"></ul>
+        <p id="final-sales-note" class="ticker-note"></p>
+      </div>
+      <div class="btn-row center">
+        <button id="again-btn" class="big-btn" type="button">↻ TRADE AGAIN</button>
+        <button id="back-to-start-btn" class="btn ghost" type="button">How to Play</button>
+      </div>
+    </div>
+  </section>
+
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
